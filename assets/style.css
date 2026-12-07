@@ -1,5 +1,5 @@
 :root{
-  --red:#E2352F;--red-d:#B8231E;--teal:#8A4B2A;--teal-d:#6B3518;--sky:#FFF6EC;--sky2:#FBE3CC;--yel:#FFC83D;
+  --red:#E2352F;--red-d:#B8231E;--teal:#A8714A;--teal-d:#7A4A2C;--sky:#FFFAF5;--sky2:#F3E3D0;--yel:#FFC83D;
   --ink:#3A1F14;--mut:#64748B;--line:#E2E8F0;--card:#fff;--ok:#16A34A;--warn:#D97706;--bad:#DC2626;
   --r:16px;--sh:0 4px 18px rgba(138,75,42,.12);
 }
@@ -156,3 +156,42 @@ table.t th{font-family:Prompt;font-weight:600;background:#F8FAFC;font-size:13px;
 .receipt .c{text-align:center}.receipt hr{border:0;border-top:1px dashed #000}
 @media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0}}
 .pulse{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.5}}
+
+/* ===== ชานัว theme: แดง–ขาว + ชานมไล่สเต็ป ===== */
+:root{
+  --mt0:#FFFFFF;--mt1:#FBF3EA;--mt2:#F3E3D0;--mt3:#E6CBAD;--mt4:#D2AC85;--mt5:#BC8C62;--mt6:#A8714A;--mt7:#7A4A2C;
+  --straw:repeating-linear-gradient(135deg,var(--red) 0 10px,#fff 10px 20px);
+}
+body{background:linear-gradient(180deg,var(--mt0) 0,var(--mt1) 420px,var(--mt2) 1400px,var(--mt3) 3200px) fixed;background-color:var(--mt1)}
+.hero{background:linear-gradient(180deg,#E2352F,#C4231E);background-size:cover;background-position:center;color:#fff;border-radius:0 0 28px 28px;box-shadow:0 7px 0 var(--mt2),0 14px 0 var(--mt3),0 21px 0 var(--mt4),0 28px 0 var(--mt5),0 34px 24px rgba(122,74,44,.25);position:relative;margin-bottom:34px;padding-bottom:22px}
+.hero .brand,.hero #shop-name{color:#fff}
+.hero #shop-tag{color:rgba(255,255,255,.88)!important}
+.hero .logo{background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);border:2px solid #fff}
+.hero .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.55)}
+.hero .open-pill{background:#fff;color:var(--red-d)}
+.hero .open-pill.off{background:var(--mt7);color:#fff}
+.chan button{background:#fff;color:var(--mt7);box-shadow:0 4px 12px rgba(122,74,44,.18)}
+.chan button.on{border-color:#fff;background:var(--mt1);color:var(--red);outline:3px solid rgba(255,255,255,.55)}
+.section-t h3{position:relative;padding-bottom:8px;color:var(--mt7)}
+.section-t h3::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:6px;border-radius:6px;background:var(--straw)}
+.chips{background:linear-gradient(180deg,var(--mt1) 80%,rgba(251,243,234,0))}
+.chip{background:#fff;color:var(--mt7);border:1.5px solid var(--mt3);box-shadow:none}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.mcard{border:1.5px solid var(--mt2)}
+.mcard .pic{background:linear-gradient(180deg,var(--mt1) 0 25%,var(--mt2) 25% 50%,var(--mt3) 50% 75%,var(--mt4) 75%)}
+.mcard .pr b,.mcard .price{color:var(--red)}
+.inp.search{border:1.5px solid var(--mt3);background:#fff}
+.cartbar{background:linear-gradient(90deg,#E2352F,#C4231E);border:2px solid #fff}
+.fab{background:var(--red);box-shadow:0 8px 20px rgba(226,53,47,.4);border:3px solid #fff}
+.chat header{background:linear-gradient(90deg,#E2352F,#C4231E)}
+footer.site{background:linear-gradient(180deg,var(--mt5) 0 25%,var(--mt6) 25% 50%,var(--mt7) 50% 75%,#5E3820 75%);color:#fff;position:relative;padding-top:40px}
+footer.site::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:26px 26px 0 0;background:var(--straw)}
+footer.site a:not(.btn){color:#fff}
+footer.site .muted,footer.site .small{color:rgba(255,255,255,.9)}
+footer.site .brand{color:#fff}
+.badge{background:var(--mt2);color:var(--mt7)}
+.btn.teal{background:var(--mt6)}
+/* back office */
+.side{background:linear-gradient(180deg,#fff 0,var(--mt1) 40%,var(--mt2) 100%)}
+.tab.on,.tab[aria-current]{background:var(--red);color:#fff}
+.login{background:linear-gradient(180deg,#E2352F 0 30%,var(--mt1) 30% 55%,var(--mt2) 55% 70%,var(--mt3) 70% 85%,var(--mt4) 85%)}
