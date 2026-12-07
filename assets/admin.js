@@ -70,7 +70,7 @@ async function loadBase() {
     sb.from('ingredients').select('*').order('name'),
     sb.rpc('menu_availability'),
   ]);
-  A.shop = s.data || {}; A.menu = m.data || []; A.cats = c.data || []; A.ings = i.data || [];
+  A.shop = s.data || {}; applyTheme(A.shop.theme); A.menu = m.data || []; A.cats = c.data || []; A.ings = i.data || [];
   A.avail = new Map((a.data || []).map((x) => [x.menu_id, x.portions]));
 }
 
@@ -759,6 +759,15 @@ async function tSettings() {
     <button class="btn ghost block" id="s-qr" style="margin-top:8px">🖨️ พิมพ์ QR สั่งอาหารประจำโต๊ะ</button>
   </div>
   <div class="card grow" style="min-width:300px">
+    <h3>🎨 ธีมสีร้าน</h3>
+    <p class="small muted">เลือกสีหลัก (ปุ่ม/หัวเว็บ) และสีชานม ระบบจะไล่สเต็ปสีชานมให้อัตโนมัติ ใช้ทั้งหน้าร้านและหลังร้าน</p>
+    <div class="row" style="gap:6px;margin:6px 0 4px">${THEME_PRESETS.map(([n, r, t]) => `<button class="btn sm ghost" data-preset="${r},${t}"><span class="sw" style="background:${r}"></span><span class="sw" style="background:${t}"></span>${n}</button>`).join('')}</div>
+    <div class="row"><div class="grow"><label>สีหลัก (แดง)</label><input class="inp" type="color" id="th-red" value="${esc((s.theme || {}).red || THEME_DEFAULT.red)}" style="height:46px;padding:4px"></div>
+    <div class="grow"><label>สีชานม</label><input class="inp" type="color" id="th-tea" value="${esc((s.theme || {}).tea || THEME_DEFAULT.tea)}" style="height:46px;padding:4px"></div></div>
+    <label>ตัวอย่างสเต็ปสี</label><div class="th-steps" id="th-prev"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="th-save">บันทึกธีม</button><button class="btn ghost" id="th-reset">คืนค่าเริ่มต้น</button></div>
+  </div>
+  <div class="card grow" style="min-width:300px">
     <h3>🟢 แจ้งยอดขายทาง LINE Official Account</h3>
     <div class="setrow"><span>การเชื่อมต่อ OA</span><span class="badge ${ss?.line ? 'ok' : 'red'}">${ss?.line ? 'ใส่คีย์แล้ว' + (lc.bot_basic_id ? ' · ' + esc(lc.bot_basic_id) : '') : 'ยังไม่เชื่อมต่อ'}</span></div>
     ${owner ? `<details ${ss?.line ? '' : 'open'}><summary class="b" style="cursor:pointer;padding:8px 0">ใส่คีย์ LINE (เฉพาะเจ้าของร้าน)</summary>
@@ -795,6 +804,20 @@ async function tSettings() {
     <button class="btn teal block" id="k-save2" style="margin-top:10px">บันทึกคีย์</button>
   </div>` : ''}
   </div>`;
+  const thPrev = () => {
+    const t = { red: $('#th-red').value, tea: $('#th-tea').value }; applyTheme(t, false);
+    $('#th-prev').innerHTML = ['--red', '--mt1', '--mt2', '--mt3', '--mt4', '--mt5', '--mt6', '--mt7'].map((k) => `<span style="background:var(${k})"></span>`).join('');
+  };
+  thPrev();
+  ['#th-red', '#th-tea'].forEach((id) => ($(id).oninput = thPrev));
+  $$('[data-preset]').forEach((b) => (b.onclick = () => { const [r, t] = b.dataset.preset.split(','); $('#th-red').value = r; $('#th-tea').value = t; thPrev(); }));
+  $('#th-reset').onclick = () => { $('#th-red').value = THEME_DEFAULT.red; $('#th-tea').value = THEME_DEFAULT.tea; thPrev(); };
+  $('#th-save').onclick = async () => {
+    const theme = { red: $('#th-red').value, tea: $('#th-tea').value };
+    const { error } = await sb.from('shop_info').update({ theme, updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) return toast(errText(error), 'bad');
+    await loadBase(); renderSide(); thPrev(); toast('บันทึกธีมแล้ว — หน้าร้านเปลี่ยนตามทันที', 'ok');
+  };
   const saveKeys = async (obj) => { const p = Object.fromEntries(Object.entries(obj).filter(([, v]) => v)); if (!Object.keys(p).length) return toast('ยังไม่ได้ใส่คีย์', 'bad'); const { error } = await sb.rpc('set_secrets', { p }); if (error) return toast(errText(error), 'bad'); toast('บันทึกคีย์แล้ว', 'ok'); go('settings'); };
   $('#s-save').onclick = async () => {
     const rec = { is_open: $('#s-open').checked, points_per_baht: 1 / Math.max(1, +$('#s-ppb').value || 10), channels: $$('[data-chn]').filter((c) => c.checked).map((c) => c.dataset.chn), updated_at: new Date().toISOString() };

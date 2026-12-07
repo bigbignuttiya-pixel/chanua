@@ -32,6 +32,7 @@ async function load() {
 function renderShop() {
   const s = S.shop;
   document.title = `${s.name} · สั่งชานมออนไลน์`;
+  applyTheme(s.theme);
   if (s.logo_url) $$('.logo').forEach((l) => (l.outerHTML = `<img class="logo" src="${esc(s.logo_url)}" alt="${esc(s.name)}" style="object-fit:cover">`));
   if (s.cover_url) $('.hero').style.backgroundImage = `linear-gradient(180deg,rgba(226,53,47,.86),rgba(196,35,30,.97) 75%),url("${s.cover_url}")`;
   const an = $('#announce'); an.classList.toggle('hide', !s.announcement); an.textContent = s.announcement || '';

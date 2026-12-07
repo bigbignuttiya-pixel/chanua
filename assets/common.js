@@ -3,6 +3,33 @@ window.CFG = {
   url: 'https://cmambuzzqwcxuxrlmovt.supabase.co',
   key: 'sb_publishable_XtPtBUaa6cAmhxgFgxxyIQ_id7XHKnq',
 };
+/* ===== ธีมสีร้าน (แก้ได้ในหลังร้าน > ตั้งค่า > ธีมสีร้าน) ===== */
+const THEME_DEFAULT = { red: '#E2352F', tea: '#A8714A' };
+const THEME_PRESETS = [
+  ['ชานมคลาสสิก', '#E2352F', '#A8714A'], ['ชาไทย', '#E2352F', '#D9782D'], ['บราวน์ชูการ์', '#C62828', '#8B5A2B'],
+  ['ชาเขียว', '#E2352F', '#7A9A4A'], ['โกโก้', '#D32F2F', '#6B4430'], ['นมชมพู', '#E2355F', '#D98AA0'],
+];
+function hexRgb(h) { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); const n = parseInt(h, 16); return isNaN(n) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const rgbHex = (r) => '#' + r.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const mixHex = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v, i) => v + (y[i] - v) * t)); };
+function themeVars(t) {
+  t = { ...THEME_DEFAULT, ...(t || {}) };
+  const W = '#FFFFFF', K = '#000000', tea = t.tea, red = t.red;
+  return {
+    '--red': red, '--red-d': mixHex(red, K, 0.15), '--teal': tea, '--teal-d': mixHex(tea, K, 0.3),
+    '--mt0': W, '--mt1': mixHex(W, tea, 0.08), '--mt2': mixHex(W, tea, 0.2), '--mt3': mixHex(W, tea, 0.38), '--mt4': mixHex(W, tea, 0.58),
+    '--mt5': mixHex(W, tea, 0.8), '--mt6': tea, '--mt7': mixHex(tea, K, 0.3), '--sky': mixHex(W, tea, 0.04), '--sky2': mixHex(W, tea, 0.2),
+    '--ink': mixHex(tea, K, 0.72),
+  };
+}
+function applyTheme(t, save = true) {
+  const v = themeVars(t), r = document.documentElement.style;
+  Object.entries(v).forEach(([k, x]) => r.setProperty(k, x));
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = v['--red'];
+  if (save) try { localStorage.setItem('cn-theme', JSON.stringify(t || {})); } catch (_) { /* ignore */ }
+}
+try { applyTheme(JSON.parse(localStorage.getItem('cn-theme') || 'null'), false); } catch (_) { /* ignore */ }
+
 window.sb = window.supabase.createClient(CFG.url, CFG.key, { db: { schema: 'chanua' }, auth: { persistSession: true, storageKey: 'chanua-auth' } });
 
 const $ = (s, el = document) => el.querySelector(s);
