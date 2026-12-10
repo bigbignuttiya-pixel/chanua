@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /admin
 
-Sitemap: https://chanua-tea.vercel.app/sitemap.xml
+Sitemap: https://chanua-7dkz.vercel.app/sitemap.xml
