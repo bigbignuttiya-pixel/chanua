@@ -26,7 +26,14 @@ let rtChannel = null, timers = [];
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return showLogin();
-  const { data: me } = await sb.from('staff').select('*').eq('id', session.user.id).maybeSingle();
+  let { data: me } = await sb.from('staff').select('*').eq('id', session.user.id).maybeSingle();
+  const pend = localStorage.getItem('cn-setup-code');
+  if ((!me || me.role !== 'owner') && pend) {
+    const { error } = await sb.rpc('claim_owner', { p_code: pend });
+    localStorage.removeItem('cn-setup-code');
+    if (error) toast(error.message.includes('BAD_CODE') ? 'รหัสตั้งค่าไม่ถูกต้องหรือหมดอายุ' : errText(error), 'bad');
+    else { toast('ตั้งเป็นเจ้าของร้านเรียบร้อย 🎉', 'ok'); ({ data: me } = await sb.from('staff').select('*').eq('id', session.user.id).maybeSingle()); }
+  }
   if (!me || !me.active) {
     $('#login').classList.remove('hide'); $('#app').classList.add('hide');
     $('#first-hint').innerHTML = `บัญชี ${esc(session.user.email)} ยังไม่ได้รับสิทธิ์พนักงาน ให้เจ้าของร้านเพิ่มในเมนูพนักงาน <button class="btn sm ghost" id="lo">ออกจากระบบ</button>`;
@@ -43,6 +50,8 @@ async function boot() {
 async function showLogin() {
   $('#login').classList.remove('hide'); $('#app').classList.add('hide');
   const { data: hasOwner } = await sb.rpc('has_owner');
+  if (!$('#setup-link')) $('#login-f').insertAdjacentHTML('afterend', '<p class="small" style="text-align:center;margin-top:10px"><a href="#" id="setup-link">🔑 ตั้งบัญชีเจ้าของร้านใหม่ (ใช้รหัสตั้งค่า)</a></p>');
+  $('#setup-link').onclick = (e) => { e.preventDefault(); ownerSetupForm(); };
   if (!hasOwner) {
     $('#first-hint').innerHTML = '<b>ยังไม่มีเจ้าของร้าน</b> — ใส่อีเมลและตั้งรหัสผ่าน (8 ตัวขึ้นไป) แล้วกด <button type="button" class="btn sm teal" id="signup">สร้างบัญชีเจ้าของร้าน</button>';
     $('#signup').onclick = async () => {
@@ -877,3 +886,26 @@ function newPasswordForm() {
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') location.reload(); if (ev === 'PASSWORD_RECOVERY') newPasswordForm(); });
 boot();
+
+/* ===== ตั้งบัญชีเจ้าของร้านใหม่ด้วยรหัสตั้งค่า (ใช้ครั้งเดียว หมดอายุใน 24 ชม.) ===== */
+function ownerSetupForm() {
+  const m = modal(`<h3>🔑 ตั้งบัญชีเจ้าของร้านใหม่</h3>
+    <p class="small muted">ใส่อีเมลที่จะใช้เข้าหลังร้าน ตั้งรหัสผ่านเอง และใส่รหัสตั้งค่าที่ได้รับ บัญชีเจ้าของเดิมจะถูกแทนที่</p>
+    <label>อีเมล</label><input class="inp" id="os-email" type="email" autocomplete="username">
+    <label>ตั้งรหัสผ่าน (8 ตัวขึ้นไป)</label><input class="inp" id="os-p1" type="password" autocomplete="new-password">
+    <label>ยืนยันรหัสผ่าน</label><input class="inp" id="os-p2" type="password" autocomplete="new-password">
+    <label>รหัสตั้งค่า</label><input class="inp" id="os-code" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px">
+    <button class="btn block" id="os-ok" style="margin-top:12px">ตั้งบัญชี</button><p class="small" id="os-msg"></p>`);
+  $('#os-ok').onclick = async () => {
+    const email = $('#os-email').value.trim(), p1 = $('#os-p1').value, code = $('#os-code').value.trim().toUpperCase();
+    if (!email || p1.length < 8) return toast('ใส่อีเมล และรหัสผ่านอย่างน้อย 8 ตัว', 'bad');
+    if (p1 !== $('#os-p2').value) return toast('รหัสผ่านสองช่องไม่ตรงกัน', 'bad');
+    if (code.length < 6) return toast('ใส่รหัสตั้งค่า', 'bad');
+    localStorage.setItem('cn-setup-code', code);
+    let { data, error } = await sb.auth.signUp({ email, password: p1, options: { data: { name: 'เจ้าของร้าน' }, emailRedirectTo: location.origin + '/admin.html' } });
+    if (error && /registered|exists/i.test(error.message)) ({ data, error } = await sb.auth.signInWithPassword({ email, password: p1 }));
+    if (error) { localStorage.removeItem('cn-setup-code'); return toast(error.message.includes('Invalid login') ? 'อีเมลนี้มีบัญชีอยู่แล้ว แต่รหัสผ่านไม่ตรง' : error.message, 'bad'); }
+    if (data.session) { m.remove ? m.remove() : null; return boot(); }
+    $('#os-msg').innerHTML = '📧 ส่งอีเมลยืนยันไปแล้ว — กดลิงก์ในอีเมล (ดูกล่องจดหมายขยะด้วย) แล้วกลับมาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านใหม่ <b>บนมือถือ/เบราว์เซอร์เครื่องนี้</b> ระบบจะตั้งเป็นเจ้าของให้อัตโนมัติ';
+  };
+}
