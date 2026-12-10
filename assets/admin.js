@@ -905,6 +905,10 @@ function ownerSetupForm() {
     let { data, error } = await sb.auth.signUp({ email, password: p1, options: { data: { name: 'เจ้าของร้าน' }, emailRedirectTo: location.origin + '/admin.html' } });
     if (error && /registered|exists/i.test(error.message)) ({ data, error } = await sb.auth.signInWithPassword({ email, password: p1 }));
     if (error) { localStorage.removeItem('cn-setup-code'); return toast(error.message.includes('Invalid login') ? 'อีเมลนี้มีบัญชีอยู่แล้ว แต่รหัสผ่านไม่ตรง' : error.message, 'bad'); }
+    if (!data.session && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      ({ data, error } = await sb.auth.signInWithPassword({ email, password: p1 }));
+      if (error) { $('#os-msg').innerHTML = '⚠️ อีเมลนี้มีบัญชีอยู่แล้ว และรหัสผ่านไม่ตรงกับของเดิม — ใช้ <b>อีเมลใหม่ที่ยังไม่เคยสมัคร</b> หรือปิดหน้าต่างนี้แล้วกด <b>ลืมรหัสผ่าน</b> เพื่อตั้งรหัสใหม่ทางอีเมล'; return; }
+    }
     if (data.session) { m.remove ? m.remove() : null; return boot(); }
     $('#os-msg').innerHTML = '📧 ส่งอีเมลยืนยันไปแล้ว — กดลิงก์ในอีเมล (ดูกล่องจดหมายขยะด้วย) แล้วกลับมาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านใหม่ <b>บนมือถือ/เบราว์เซอร์เครื่องนี้</b> ระบบจะตั้งเป็นเจ้าของให้อัตโนมัติ';
   };
